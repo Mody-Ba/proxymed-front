@@ -116,6 +116,7 @@ describe('ImpressionFiches', () => {
     http.expectNone(`${API_FICHE1}/visites/impression`);
     const requete = http.expectOne(`${API_FICHE2}/visites/impression-lot`);
     expect(requete.request.method).toBe('POST');
+    expect(requete.request.url).toBe('http://localhost:8081/api/visites/impression-lot');
     expect(requete.request.responseType).toBe('blob');
     expect(requete.request.headers.get('Authorization')).toBe('Bearer badge-admin');
     expect(requete.request.body).toEqual({ numerosDossierProxymed: ['PX-1', 'PX-2'] });

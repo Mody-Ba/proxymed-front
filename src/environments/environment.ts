@@ -7,6 +7,7 @@ export const environment = {
   api: {
     auth: 'http://localhost:8083',
     fiche1: 'http://localhost:8081',
-    fiche2: 'http://localhost:8082',
+    // Fiche 2 fusionnee dans le serveur de la Fiche 1 : meme adresse.
+    fiche2: 'http://localhost:8081',
   },
 };
