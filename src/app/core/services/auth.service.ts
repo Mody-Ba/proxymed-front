@@ -134,6 +134,19 @@ export class AuthService implements OnDestroy {
     return session.motDePasseTemporaire ? '/changer-mot-de-passe' : ACCUEIL_PAR_ROLE[session.role];
   }
 
+  /**
+   * Badge et duree restante (secondes), pour le renvoi vers une application partenaire.
+   * Null sans session ou si elle est expiree.
+   */
+  jetonPourRedirection(): { jeton: string; expireDansSecondes: number } | null {
+    const session = this.session();
+    if (!session) {
+      return null;
+    }
+    const expireDansSecondes = Math.floor((session.expireLe - Date.now()) / 1000);
+    return expireDansSecondes > 0 ? { jeton: session.badge, expireDansSecondes } : null;
+  }
+
   private ouvrirSession(session: Session): void {
     this.session.set(session);
     this.ecrireStockage(session);

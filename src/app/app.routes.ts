@@ -5,6 +5,7 @@ import {
   connecteGuard,
   inscriptionEnCoursGuard,
   inviteGuard,
+  redirectionExterneGuard,
   roleGuard,
 } from './core/guards/auth.guards';
 import { AuthService } from './core/services/auth.service';
@@ -22,7 +23,7 @@ export const routes: Routes = [
   {
     path: 'connexion',
     title: 'Connexion · PROXYMED',
-    canActivate: [inviteGuard],
+    canActivate: [redirectionExterneGuard, inviteGuard],
     loadComponent: () => import('./features/auth/connexion/connexion').then((m) => m.Connexion),
   },
   {

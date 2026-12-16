@@ -6,8 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { RedirectionExterneService } from '../../../core/services/redirection-externe.service';
 import { detailsErreur, messageErreur } from '../../../core/utils/erreur-http';
 import { Encadre } from '../../../shared/components/encadre/encadre';
 
@@ -31,6 +32,7 @@ import { Encadre } from '../../../shared/components/encadre/encadre';
 export class Connexion {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly redirection = inject(RedirectionExterneService);
 
   protected readonly formulaire = inject(NonNullableFormBuilder).group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
@@ -42,6 +44,13 @@ export class Connexion {
   protected readonly details = signal<string[]>([]);
   /** Message laisse par une deconnexion automatique (session expiree, badge refuse). */
   protected readonly information = signal(this.auth.consommerMessageConnexion());
+
+  constructor() {
+    // ?redirect_uri= : gardee seulement si elle figure exactement dans la liste blanche.
+    this.redirection.memoriser(
+      inject(ActivatedRoute).snapshot.queryParamMap.getAll('redirect_uri'),
+    );
+  }
 
   protected seConnecter(): void {
     if (this.formulaire.invalid || this.enCours()) {
@@ -55,6 +64,9 @@ export class Connexion {
 
     this.auth.connexion(this.formulaire.getRawValue()).subscribe({
       next: () => {
+        if (this.redirection.redirigerSiDemandee()) {
+          return;
+        }
         this.enCours.set(false);
         void this.router.navigateByUrl(this.auth.urlAccueil());
       },

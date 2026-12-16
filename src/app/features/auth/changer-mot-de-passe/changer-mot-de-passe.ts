@@ -15,6 +15,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { RedirectionExterneService } from '../../../core/services/redirection-externe.service';
 import { detailsErreur, messageErreur } from '../../../core/utils/erreur-http';
 import { Encadre } from '../../../shared/components/encadre/encadre';
 
@@ -44,6 +45,7 @@ const confirmationIdentique: ValidatorFn = (groupe: AbstractControl): Validation
 export class ChangerMotDePasse {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly redirection = inject(RedirectionExterneService);
 
   protected readonly formulaire = inject(NonNullableFormBuilder).group(
     {
@@ -73,6 +75,9 @@ export class ChangerMotDePasse {
     const { ancienMotDePasse, nouveauMotDePasse } = this.formulaire.getRawValue();
     this.auth.changerMotDePasse({ ancienMotDePasse, nouveauMotDePasse }).subscribe({
       next: () => {
+        if (this.redirection.redirigerSiDemandee()) {
+          return;
+        }
         this.enCours.set(false);
         void this.router.navigateByUrl(this.auth.urlAccueil());
       },
