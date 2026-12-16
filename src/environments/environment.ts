@@ -10,4 +10,12 @@ export const environment = {
     // Fiche 2 fusionnee dans le serveur de la Fiche 1 : meme adresse.
     fiche2: 'http://localhost:8081',
   },
+  /**
+   * Adresses de retour acceptees pour ?redirect_uri= sur /connexion.
+   * Comparaison exacte de la chaine complete : aucun joker, aucun prefixe.
+   */
+  redirectionsAutorisees: [
+    'http://localhost:4200/auth/callback',
+    'https://samu360-d24d0.web.app/auth/callback',
+  ] as readonly string[],
 };

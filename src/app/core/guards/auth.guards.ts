@@ -3,6 +3,7 @@ import { CanActivateFn, Router, UrlTree } from '@angular/router';
 import { Role } from '../models/role.model';
 import { AuthService } from '../services/auth.service';
 import { InscriptionService } from '../services/inscription.service';
+import { RedirectionExterneService } from '../services/redirection-externe.service';
 
 /*
  * Ces gardes servent seulement a l'affichage (ne pas montrer une page inutile).
@@ -45,6 +46,22 @@ export const connecteGuard: CanActivateFn = () => {
 export const inviteGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.estConnecte() ? inject(Router).parseUrl(auth.urlAccueil()) : true;
+};
+
+/**
+ * Page /connexion, avant inviteGuard : un compte deja connecte qui arrive avec un
+ * ?redirect_uri= de la liste blanche est renvoye tout de suite vers l'application partenaire
+ * (badge dans le fragment). Sinon la navigation continue comme avant.
+ * Avec un mot de passe temporaire, l'adresse est gardee et inviteGuard envoie vers
+ * /changer-mot-de-passe : la redirection se fera apres le changement.
+ */
+export const redirectionExterneGuard: CanActivateFn = (route) => {
+  if (!inject(AuthService).estConnecte()) {
+    return true; // La page de connexion lit elle-meme le parametre.
+  }
+  const redirection = inject(RedirectionExterneService);
+  redirection.memoriser(route.queryParamMap.getAll('redirect_uri'));
+  return redirection.redirigerSiDemandee() ? false : true;
 };
 
 /** Page /verification : sans inscription en cours (rechargement, acces direct), retour a /inscription. */
