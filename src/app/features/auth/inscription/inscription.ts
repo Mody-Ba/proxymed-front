@@ -13,8 +13,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { InscriptionService } from '../../../core/services/inscription.service';
+import { RedirectionExterneService } from '../../../core/services/redirection-externe.service';
 import { detailsErreur, messageErreur } from '../../../core/utils/erreur-http';
 import { nonVide } from '../../../core/utils/validateurs';
 import { Encadre } from '../../../shared/components/encadre/encadre';
@@ -46,6 +47,7 @@ const confirmationIdentique: ValidatorFn = (groupe: AbstractControl): Validation
 export class Inscription {
   private readonly inscription = inject(InscriptionService);
   private readonly router = inject(Router);
+  private readonly redirection = inject(RedirectionExterneService);
 
   protected readonly formulaire = inject(NonNullableFormBuilder).group(
     {
@@ -63,6 +65,18 @@ export class Inscription {
   protected readonly motDePasseVisible = signal(false);
   /** Message laisse par la page de verification (inscription annulee...). */
   protected readonly information = signal(this.inscription.consommerMessageInscription());
+
+  /** Le lien « Se connecter » transmet l'adresse de retour si elle est valide (lue apres memoriser). */
+  protected readonly parametresRetour: Record<string, string>;
+
+  constructor() {
+    // ?redirect_uri= : meme regle que /connexion (liste blanche, valeur unique, sinon oubliee).
+    // L'adresse reste en sessionStorage jusqu'a la fin de la verification du code.
+    this.redirection.memoriser(
+      inject(ActivatedRoute).snapshot.queryParamMap.getAll('redirect_uri'),
+    );
+    this.parametresRetour = this.redirection.parametresRetour();
+  }
 
   protected basculerVisibilite(): void {
     this.motDePasseVisible.update((visible) => !visible);

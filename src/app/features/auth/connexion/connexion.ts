@@ -45,11 +45,15 @@ export class Connexion {
   /** Message laisse par une deconnexion automatique (session expiree, badge refuse). */
   protected readonly information = signal(this.auth.consommerMessageConnexion());
 
+  /** Le lien « Créer un compte » transmet l'adresse de retour si elle est valide (lue apres memoriser). */
+  protected readonly parametresRetour: Record<string, string>;
+
   constructor() {
     // ?redirect_uri= : gardee seulement si elle figure exactement dans la liste blanche.
     this.redirection.memoriser(
       inject(ActivatedRoute).snapshot.queryParamMap.getAll('redirect_uri'),
     );
+    this.parametresRetour = this.redirection.parametresRetour();
   }
 
   protected seConnecter(): void {

@@ -2,7 +2,10 @@ import { inject, Injectable, InjectionToken } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
-/** Garde l'adresse de retour pendant la connexion (et le changement de mot de passe temporaire). */
+/**
+ * Garde l'adresse de retour pendant la connexion (et le changement de mot de passe temporaire),
+ * ainsi que pendant l'inscription -> verification du code (survit au rechargement de l'onglet).
+ */
 const CLE_REDIRECTION = 'proxymed.redirection-externe';
 
 /** Quitte l'application vers une adresse externe. Remplacable dans les tests. */
@@ -27,7 +30,7 @@ export class RedirectionExterneService {
   private readonly naviguer = inject(NAVIGATION_EXTERNE);
 
   /**
-   * Appele a l'ouverture de /connexion avec les valeurs de ?redirect_uri=.
+   * Appele a l'ouverture de /connexion et /inscription avec les valeurs de ?redirect_uri=.
    * Seule une valeur unique et autorisee est gardee ; sinon toute demande precedente est oubliee.
    */
   memoriser(valeurs: readonly string[]): void {
@@ -67,6 +70,31 @@ export class RedirectionExterneService {
     }).toString();
     this.naviguer(`${adresse}#${fragment}`);
     return true;
+  }
+
+  /**
+   * Adresse en attente, revalidee contre la liste blanche a chaque lecture ; une valeur
+   * stockee qui n'y figure pas (ou plus) est oubliee. Sert au parcours inscription -> verification.
+   */
+  adresseEnAttente(): string | null {
+    const adresse = this.lire();
+    if (redirectionAutorisee(adresse)) {
+      return adresse;
+    }
+    this.oublier();
+    return null;
+  }
+
+  /** Parametres a ajouter aux liens internes (connexion <-> inscription) : vide sans adresse valide. */
+  parametresRetour(): Record<string, string> {
+    const adresse = this.adresseEnAttente();
+    return adresse ? { redirect_uri: adresse } : {};
+  }
+
+  /** Chemin interne qui transmet l'adresse en attente ; le chemin seul sans adresse valide. */
+  cheminAvecRetour(chemin: string): string {
+    const adresse = this.adresseEnAttente();
+    return adresse ? `${chemin}?redirect_uri=${encodeURIComponent(adresse)}` : chemin;
   }
 
   private lire(): string | null {
