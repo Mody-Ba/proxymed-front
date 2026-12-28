@@ -49,7 +49,7 @@ export const inviteGuard: CanActivateFn = () => {
 };
 
 /**
- * Page /connexion, avant inviteGuard : un compte deja connecte qui arrive avec un
+ * Pages /connexion et /inscription, avant inviteGuard : un compte deja connecte qui arrive avec un
  * ?redirect_uri= de la liste blanche est renvoye tout de suite vers l'application partenaire
  * (badge dans le fragment). Sinon la navigation continue comme avant.
  * Avec un mot de passe temporaire, l'adresse est gardee et inviteGuard envoie vers
@@ -64,6 +64,11 @@ export const redirectionExterneGuard: CanActivateFn = (route) => {
   return redirection.redirigerSiDemandee() ? false : true;
 };
 
-/** Page /verification : sans inscription en cours (rechargement, acces direct), retour a /inscription. */
+/**
+ * Page /verification : sans inscription en cours (rechargement, acces direct), retour a
+ * /inscription, avec l'adresse de retour en attente si elle est toujours autorisee.
+ */
 export const inscriptionEnCoursGuard: CanActivateFn = () =>
-  inject(InscriptionService).enCours() ? true : inject(Router).parseUrl('/inscription');
+  inject(InscriptionService).enCours()
+    ? true
+    : inject(Router).parseUrl(inject(RedirectionExterneService).cheminAvecRetour('/inscription'));

@@ -14,6 +14,7 @@ import {
   InscriptionService,
   VALIDITE_CODE_MINUTES,
 } from '../../../core/services/inscription.service';
+import { RedirectionExterneService } from '../../../core/services/redirection-externe.service';
 import { detailsErreur, messageErreur } from '../../../core/utils/erreur-http';
 import { Encadre } from '../../../shared/components/encadre/encadre';
 
@@ -40,6 +41,7 @@ export class Verification {
   private readonly auth = inject(AuthService);
   private readonly inscription = inject(InscriptionService);
   private readonly router = inject(Router);
+  private readonly redirection = inject(RedirectionExterneService);
 
   protected readonly validiteMinutes = VALIDITE_CODE_MINUTES;
   /** Garde inscriptionEnCoursGuard : une inscription est toujours en cours a l'ouverture. */
@@ -48,6 +50,9 @@ export class Verification {
   protected readonly formulaire = inject(NonNullableFormBuilder).group({
     code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
   });
+
+  /** Le lien « Recommencer l'inscription » transmet l'adresse de retour si elle est valide. */
+  protected readonly parametresRetour = this.redirection.parametresRetour();
 
   protected readonly enCours = signal(false);
   protected readonly renvoiEnCours = signal(false);
@@ -79,7 +84,9 @@ export class Verification {
       next: () => {
         this.enCours.set(false);
         this.auth.preparerMessageConnexion(MESSAGE_COMPTE_CREE);
-        void this.router.navigateByUrl('/connexion');
+        // Compte cree, pas de connexion automatique : /connexion reprend l'adresse de retour
+        // (revalidee juste ici) et fera la redirection apres la saisie du mot de passe.
+        void this.router.navigateByUrl(this.redirection.cheminAvecRetour('/connexion'));
       },
       error: (erreur: unknown) => {
         this.enCours.set(false);
@@ -128,7 +135,7 @@ export class Verification {
     this.inscription.abandonner(
       messageErreur(erreur, 'Votre inscription a été annulée. Veuillez vous inscrire à nouveau.'),
     );
-    void this.router.navigateByUrl('/inscription');
+    void this.router.navigateByUrl(this.redirection.cheminAvecRetour('/inscription'));
     return true;
   }
 

@@ -66,6 +66,9 @@
       </button>
     </form>
 
-    <p class="lien-bas">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>
+    <p class="lien-bas">
+      Pas encore de compte ?
+      <a routerLink="/inscription" [queryParams]="parametresRetour">Créer un compte</a>
+    </p>
   </mat-card-content>
 </mat-card>

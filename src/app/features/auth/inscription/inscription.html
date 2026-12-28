@@ -121,6 +121,8 @@
       </button>
     </form>
 
-    <p class="lien-bas">Déjà un compte ? <a routerLink="/connexion">Se connecter</a></p>
+    <p class="lien-bas">
+      Déjà un compte ? <a routerLink="/connexion" [queryParams]="parametresRetour">Se connecter</a>
+    </p>
   </mat-card-content>
 </mat-card>

@@ -29,7 +29,7 @@ export const routes: Routes = [
   {
     path: 'inscription',
     title: 'Créer un compte · PROXYMED',
-    canActivate: [inviteGuard],
+    canActivate: [redirectionExterneGuard, inviteGuard],
     loadComponent: () =>
       import('./features/auth/inscription/inscription').then((m) => m.Inscription),
   },
